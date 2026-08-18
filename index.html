@@ -1,459 +1,158 @@
-<!DOCTYPE html>
-<html lang="bn">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>শিশুদের শিক্ষা গেম — 300 লেভেল</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh; display: flex; justify-content: center; align-items: center;
-        }
-        .container {
-            width: 95%; max-width: 720px; background: white; border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 30px; text-align: center;
-        }
-        .login-screen, .game-screen { display: none; }
-        .login-screen.active, .game-screen.active { display: block; }
-        h1 { color: #667eea; margin-bottom: 12px; font-size: 2.2em; }
-        .small { color: #666; margin-bottom: 18px; font-size: 1.05em; }
-        .input-group { margin-bottom: 14px; }
-        input[type="password"] {
-            width: 100%; padding: 12px; font-size: 16px; border: 2px solid #667eea; border-radius: 8px; outline: none;
-        }
-        input[type="password"]:focus { border-color: #764ba2; }
-        button {
-            width: 100%; padding: 12px; font-size: 16px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;
-        }
-        button:hover { background: #764ba2; }
-        .error { color: #e74c3c; margin-top: 12px; font-weight: bold; }
-        .question-container { background: #f8f9fa; padding: 18px; border-radius: 10px; margin-bottom: 16px; text-align: left; }
-        .meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
-        .level { font-size: 1.1em; color: #333; font-weight:bold; }
-        .score { font-size: 1.05em; color: #667eea; font-weight:bold; }
-        .question { font-size: 1.4em; color: #333; margin-bottom: 14px; font-weight:700; }
-        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .option {
-            padding: 14px; background: #e8eaf6; border: 2px solid #667eea; border-radius: 8px; cursor: pointer; font-weight:700;
-            transition: all 0.25s;
-        }
-        .option:hover { transform: translateY(-2px); background: #667eea; color: white; }
-        .option.selected { background: #667eea; color: white; }
-        .option.correct { background: #27ae60; color: white; border-color: #27ae60; }
-        .option.incorrect { background: #e74c3c; color: white; border-color: #e74c3c; }
-        .next-btn { margin-top: 16px; width: auto; padding: 10px 18px; }
-        .game-over { text-align: center; padding: 20px; }
-        .final-score { font-size: 2.6em; color: #27ae60; margin: 18px 0; font-weight: bold; }
-        .restart-btn { margin-top: 12px; padding: 10px 18px; }
-        .progress-bar {
-            height: 10px; background: #e0e0e0; border-radius: 10px; overflow: hidden; width: 100%;
-        }
-        .progress { height: 100%; background: linear-gradient(90deg,#667eea,#764ba2); width: 0%; transition: width 0.3s; }
-        .hint { margin-top:8px; color:#555; font-size:0.95em; }
-        @media (max-width:560px) {
-            .options { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Students — Player Save Demo</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:0;padding:20px;background:#f7f9fc;color:#111}
+    .container{max-width:820px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center}
+    h1{font-size:1.25rem;margin:0}
+    .card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 2px 6px rgba(8,15,30,.06);margin-top:16px}
+    label{display:block;margin-top:8px;font-weight:600}
+    input[type=text],select{width:100%;padding:10px;border-radius:6px;border:1px solid #d9e1ef}
+    button{margin-top:12px;padding:10px 14px;border-radius:6px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+    .players{margin-top:12px}
+    .player{padding:10px;border-bottom:1px solid #eef3fb}
+    .muted{color:#6b7280;font-size:.9rem}
+    .admin-area{display:none}
+    .admin-controls{display:flex;gap:8px;margin-top:8px}
+    .danger{background:#ef4444}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <!-- লগইন -->
-        <div class="login-screen active">
-            <h1>🎓 শিশুদের শিক্ষা গেম — 300 লেভেল</h1>
-            <p class="small">পাসওয়ার্ড দিয়ে গেম শুরু করুন (ডিফল্ট পাসওয়ার্ড: <strong>Noor-A8</strong>)</p>
-            <div class="input-group">
-                <input type="password" id="passwordInput" placeholder="পাসওয়ার্ড লিখুন" onkeypress="if(event.key==='Enter') login()">
-            </div>
-            <button onclick="login()">গেম শুরু করুন</button>
-            <div id="errorMessage" class="error"></div>
-        </div>
+  <div class="container">
+    <header>
+      <h1>Students — Player Save</h1>
+      <small class="muted">Noor Ahmed</small>
+    </header>
 
-        <!-- গেম -->
-        <div class="game-screen">
-            <div id="gameContent"></div>
+    <div class="card">
+      <p>Instructions:
+        <ul>
+          <li>Enter your player name and choose a mode to play. The player will be saved and anyone can see the saved player names below.</li>
+          <li>Two modes: "Kids" (easy) and "Boy" (very hard).</li>
+          <li>Admin area is protected by a password (kept hidden) for managing saved data.</li>
+        </ul>
+      </p>
+
+      <label for="playerName">Player name</label>
+      <input id="playerName" type="text" placeholder="Enter your name" />
+
+      <label for="mode">Choose mode</label>
+      <select id="mode">
+        <option value="kids">Kids (easy)</option>
+        <option value="boy">Boy (very hard)</option>
+      </select>
+
+      <button id="playBtn">Play & Save Player</button>
+      <div id="message" class="muted" aria-live="polite" style="margin-top:10px"></div>
+
+      <div class="players" id="playersList">
+        <!-- saved players will appear here -->
+      </div>
+
+      <hr style="margin-top:18px">
+      <div>
+        <button id="adminToggle">Admin Login</button>
+        <div class="admin-area card" id="adminArea" style="margin-top:12px">
+          <label for="adminPassword">Admin password</label>
+          <input id="adminPassword" type="password" placeholder="Enter admin password" />
+          <div class="admin-controls">
+            <button id="adminUnlock">Unlock</button>
+            <button id="clearAll" class="danger">Clear all players</button>
+          </div>
+          <div id="adminNotice" class="muted" style="margin-top:8px"></div>
         </div>
+      </div>
+
     </div>
 
-    <script>
-        // PASSWORD
-        const CORRECT_PASSWORD = "Noor-A8";
+    <footer style="margin-top:18px;text-align:center" class="muted">Password is not shown in the demo UI. Use admin only when needed.</footer>
+  </div>
 
-        // AUDIO: WebAudio simple tones (no external files)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  <script>
+    // NOTE: Admin password (kept in code for demo). Do not show this in UI.
+    const ADMIN_PASSWORD = 'noora8';
 
-        function playCorrectSound() {
-            const now = audioCtx.currentTime;
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = 'sine';
-            o.frequency.setValueAtTime(440, now);
-            o.frequency.exponentialRampToValueAtTime(880, now + 0.25);
-            g.gain.setValueAtTime(0, now);
-            g.gain.linearRampToValueAtTime(0.12, now + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.start(now);
-            o.stop(now + 0.6);
-        }
+    const storageKey = 'students_players';
 
-        function playIncorrectSound() {
-            const now = audioCtx.currentTime;
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = 'square';
-            o.frequency.setValueAtTime(220, now);
-            o.frequency.exponentialRampToValueAtTime(110, now + 0.15);
-            g.gain.setValueAtTime(0.15, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.start(now);
-            o.stop(now + 0.5);
-        }
+    function loadPlayers(){
+      try{
+        const raw = localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){
+        console.error('loadPlayers error', e);
+        return [];
+      }
+    }
 
-        // Seed of well-crafted জ্ঞানমূলক প্রশ্ন (about 80-100)
-        const seedQuestions = [
-            { question: "বাংলাদেশের স্বাধীনতার সাল কত?", options: ["১৯৭১", "১৯৬৫", "১৯৮১", "১৯৫২"], correctAnswer: "১৯৭১" },
-            { question: "ঢাকার পুরাতন নাম কী?", options: ["ডাহাকা", "রূপগঞ্জ", "গুলিস্তান", "সবুজবাগ"], correctAnswer: "ডাহাকা" },
-            { question: "সূর্যের সবচেয়ে নিকটতম গ্রহ কোনটি?", options: ["বুধ", "শুক্র", "পৃথিবী", "মঙ্গল"], correctAnswer: "বুধ" },
-            { question: "মানবদেহে রক্তের রঙ কি?", options: ["লাল", "নীল", "সবুজ", "হলুদ"], correctAnswer: "লাল" },
-            { question: "পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?", options: ["অকেনীয়ান অ্যান্টার্কটিকা", "প্রশান্ত মহাসাগর", "আটলান্টিক", "ভারত মহাসাগর"], correctAnswer: "প্রশান্ত মহাসাগর" },
-            { question: "বাংলাদেশের জাতীয় ফুল কোনটি?", options: ["শাপলা", "গোলাপ", "চামেলি", "জটাপি"], correctAnswer: "শাপলা" },
-            { question: "জল কত ডিগ্রি সেলসিয়াসে ১ বাতাসে ফুটে?", options: ["১০০°C", "০°C", "৫০°C", "২০°C"], correctAnswer: "১০০°C" },
-            { question: "পৃথিবীর কেন্দ্র কি দিয়ে গঠিত বলে মনে করা হয়?", options: ["লোহা ও নিকেল", "পাথর", "হীরক", "জল"], correctAnswer: "লোহা ও নিকেল" },
-            { question: "বাংলাদেশের জাতীয় পশু কোনটি?", options: ["Royal Bengal Tiger", "Elephant", "Cow", "Deer"], correctAnswer: "Royal Bengal Tiger" },
-            { question: "মানুষের সাধারণত কতটি দাঁত থাকে (পূর্ণ বয়স্কে)?", options: ["৩২", "৩০", "৩৬", "৩৪"], correctAnswer: "৩২" },
-            { question: "বাংলার বিখ্যাত লেখক 'রবীন্দ্রনাথ ঠাকুর' কোন সালে নোবেল পুরস্কার পেয়েছিলেন?", options: ["১৯১৩", "১৯২১", "১৯০৫", "১৯৩০"], correctAnswer: "১৯১৩" },
-            { question: "প্রথম পৃথিবী যুদ্ধ কখন শুরু হয়?", options: ["১৯১৪", "১৯৩৯", "১৮৯০", "১৯২৫"], correctAnswer: "১৯১৪" },
-            { question: "মানবদেহে হাড়-সংখ্যা প্রায় কত?", options: ["২০৬", "১৮০", "২২৫", "২০৮"], correctAnswer: "২০৬" },
-            { question: "বাংলাদেশের প্রধান নদী কোনটি?", options: ["পদ্মা", "যমুনা", "মেঘনা", "গঙ্গা"], correctAnswer: "পদ্মা" },
-            { question: "পৃথিবীর বায়ুমন্ডলের প্রধান গ্যাস কোনটি?", options: ["নাইট্রোজেন", "অক্সিজেন", "কার্বন ডাই অক্সাইড", "হাইড্রোজেন"], correctAnswer: "নাইট্রোজেন" },
-            { question: "মানবদেহে সবচেয়ে বড় অঙ্গ কোনটি?", options: ["চামড়া", "লিভার", "হৃদয়", "ফুসফুস"], correctAnswer: "চামড়া" },
-            { question: "বৃষ্টির পর আকাশে দেখা যায় এমন রংধনু কী নামে পরিচিত?", options: ["রেইনবো", "বসন্ত", "আকাশি", "ধূপ"], correctAnswer: "রেইনবো" },
-            { question: "বাঙ্গালী ভাষার অন্যতম সাহিত্যের উৎস 'অবনীন্দ্রনাথ' কোন শিল্পে বিখ্যাত?", options: ["চিত্রকলা", "নাটক", "সঙ্গীত", "কবিতা"], correctAnswer: "চিত্রকলা" },
-            { question: "মানুষের চোখের সাধারণ রঙগুলোর মধ্যে সবচেয়ে প্রচলিত কোনটি?", options: ["বাদামী", "নীল", "সবুজ", "স্বর্ণ"], correctAnswer: "বাদামী" },
-            { question: "বাংলাদেশের স্বাধীনতা দলের প্রধান নেতা কে ছিলেন?", options: ["শেকড়া ভিক্টর", "শেখ মুজিবুর রহমান", "বঙ্গবন্ধু", "খান শাহরিয়ার"], correctAnswer: "শেখ মুজিবুর রহমান" },
-            { question: "পৃথিবীর ঘনীভবন (gravity) কে আবিষ্কার করেন?", options: ["নিউটন", "আইনস্টাইন", "গ্যালিলিও", "কেরিয়ার"], correctAnswer: "নিউটন" },
-            { question: "তাপমাত্রা পরিমাপের সিস্টেম সেলসিয়াসকে আর কি বলা হয়?", options: ["সেন্টিগ্রেড", "ফারেনহাইট", "কেলভিন", "র‍্যাঙ্কিন"], correctAnswer: "সেন্টিগ্রেড" },
-            { question: "এক সপ্তাহে কত দিন আছে?", options: ["৫", "৬", "৭", "৮"], correctAnswer: "৭" },
-            { question: "মানুষ কোন গ্রহে বাস করে?", options: ["পৃথিবী", "মঙ্গল", "শুক্র", "শনি"], correctAnswer: "পৃথিবী" },
-            { question: "বাংলাদেশের স্বাধীনতা দিবস কোন তারিখে পালিত হয়?", options: ["২৬ মার্চ", "১৬ ডিসেম্বর", "২১ ফেব্রুয়ারি", "১৫ আগস্ট"], correctAnswer: "২৬ মার্চ" },
-            { question: "বাংলাদেশের রাজধানী কী?", options: ["চট্টগ্রাম", "ঢাকা", "খুলনা", "রাজশাহী"], correctAnswer: "ঢাকা" },
-            { question: "পৃথিবীর সবচেয়ে বড় স্থলপ্রাণী কোনটি?", options: ["হাতি", "জিরাফ", "রাইনো", "বাঘ"], correctAnswer: "হাতি" },
-            { question: "মানুষের শ্বাসপ্রশ্বাসে কোন গ্যাস গ্রহণ করা হয়?", options: ["অক্সিজেন", "কার্বন ডাই অক্সাইড", "নাইট্রোজেন", "হাইড্রোজেন"], correctAnswer: "অক্সিজেন" },
-            { question: "তাপগতিতে পানি গলে কোন অবস্থা হয়?", options: ["বাষ্পীকরণ", "গলন", "ফ্রোজেন", "সংবহন"], correctAnswer: "বাষ্পীকরণ" },
-            { question: "বাংলাদেশের উত্তরের জেলা কোনটি?", options: ["রংপুর", "খুলনা", "কুমিল্লা", "পাবনা"], correctAnswer: "রংপুর" },
-            { question: "নদী পরিস্রোত কোন শব্দে প্রকাশ করে?", options: ["বহমান", "স্থির", "শীতল", "নিম্ন"], correctAnswer: "বহমান" },
-            { question: "বাংলাদেশের জাতীয় সংগীতের রচয়িতা কে?", options: ["রবীন্দ্রনাথ ঠাকুর", "কাজী নজরুল ইসলাম", "জয়া", "ফরিদা"], correctAnswer: "রবীন্দ্রনাথ ঠাকুর" },
-            { question: "মানুষ কোন সেন্স দিয়ে স্বাদ পায়?", options: ["জিহ্বা", "চোখ", "কর্ণ", "নাক"], correctAnswer: "জিহ্বা" },
-            { question: "কম্পিউটারের মস্তিষ্ক হিসেবে পরিচিত অংশ কোনটি?", options: ["CPU", "RAM", "HDD", "GPU"], correctAnswer: "CPU" },
-            { question: "পৃথিবী কতটা সূর্যের চারদিকে প্রদক্ষিণ করে এক বার (সময়)?", options: ["১ বছর", "১ দিন", "১ মাস", "১০ বছর"], correctAnswer: "১ বছর" },
-            { question: "জীব-বৈচিত্র্য বললে সাধারণত কী বোঝায়?", options: ["প্রজাতি ও পরিবেশের বিভিন্নতা", "একটাই প্রজাতি", "শুধু উদ্ভিদ", "শুধু প্রাণী"], correctAnswer: "প্রজাতি ও পরিবেশের مختلفতা" },
-            { question: "বাংলাদেশে সবচেয়ে বড় জেলা (ভৌগোলিকভাবে) কোনটি?", options: ["বাগেরহাট", "রাঙ্গামাটি", "মুন্সিগঞ্জ", "কিশোরগঞ্জ"], correctAnswer: "রাঙ্গামাটি" },
-            { question: "মানবদেহে কোষের মৌলিক ইউনিট কি বলে?", options: ["কোষ", "অণু", "জৈব", "উপকোষ"], correctAnswer: "কোষ" },
-            { question: "আকাশে উজ্জ্বলতম জ্যোতিষ্ক কোনটি (রাতের আকাশে) সাধারণত দেখা যায়?", options: ["শুক্র (ভেনাস)", "সিরিয়াস", "মঙ্গল", "জুপিটার"], correctAnswer: "শুক্র (ভেনাস)" },
-            { question: "বাংলাদেশের মুক্তিযুদ্ধের প্রধান যুদ্ধ হয় কোন বছর?", options: ["১৯৭১", "১৯৭২", "১৯৬৫", "১৯৭৫"], correctAnswer: "১৯৭১" },
-            { question: "লোকগীতির অর্থ সাধারণত কোনটির সঙ্গে জড়িত?", options: ["সরল মানুষের জীবন", "শিক্ষা", "কথাসাহিত্য", "বিজ্ঞান"], correctAnswer: "সরল মানুষের জীবন" },
-            { question: "পাখিদের পাখা কোন উদ্দেশ্যে থাকে?", options: ["উড়ার জন্য", "গাছ বাঁচাতে", "খাওয়ার জন্য", "শ্বাসের জন্য"], correctAnswer: "উড়ার জন্য" },
-            { question: "পৃথিবীর আবরণকে আর কী বলা হয়?", options: ["বায়ুমণ্ডল", "হাইড্রোস্পিয়ার", "লিথোস্ফিয়ার", "বায়োবদ্ধ"], correctAnswer: "বায়ুমণ্ডল" },
-            { question: "মানব জীবনের জন্য জল কেন জরুরি?", options: ["শরীরের প্রতিটি কোষে প্রয়োজন", "সুন্দর দেখাতে", "গল্প বলার জন্য", "শব্দ তৈরির জন্য"], correctAnswer: "শরীরের প্রতিটি কোষে প্রয়োজন" },
-            { question: "বাংলাদেশের মানচিত্রে সবচেয়ে পশ্চিমে কোন জেলা?", options: ["খুলনা", "বেনাপোল", "পাবনা", "জয়পুরহাট"], correctAnswer: "খুলনা" },
-            { question: "রক-স্ট্যাডিয়ামের মতো শব্দ 'রক' কোন ধরণের সংগীত বোঝায়?", options: ["রক", "ক্লাসিক্যাল", "লোক", "র‍্যাপ"], correctAnswer: "রক" },
-            { question: "মানুষের রক্তে গ্লুকোজের কাজ কি?", options: ["শক্তি সরবরাহ", "রক্ত রঙ", "তাপমাত্রা", "শব্দ"], correctAnswer: "শক্তি সরবরাহ" },
-            { question: "প্রাণী-জগতের মধ্যে মৌলিক প্রজাতি শ্রেণীবিন্যাসে প্রথম নাম কি?", options: ["রাজ্য", "পর্যালোচনা", "গণ", "জাতি"], correctAnswer: "রাজ্য" },
-            { question: "বাংলাদেশে সবচেয়ে জনপ্রিয় ক্রীড়া কোনটি?", options: ["ক্রিকেট", "ফুটবল", "হকি", "বক্সিং"], correctAnswer: "ক্রিকেট" },
-            { question: "মানুষের শরীরে হৃৎপিণ্ড কত্ত বার ধাক্কা দেয় (প্রতিমিনিট সাধারণত)?", options: ["৬০-১০০", "২০-৪০", "১০০-১৫০", "৩০-৫০"], correctAnswer: "৬০-১০০" }
-        ];
+    function savePlayers(players){
+      localStorage.setItem(storageKey, JSON.stringify(players));
+    }
 
-        // Helper: shuffle array
-        function shuffleArray(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
+    function renderPlayers(){
+      const list = document.getElementById('playersList');
+      const players = loadPlayers();
+      if(players.length === 0){
+        list.innerHTML = '<p class="muted">No players saved yet.</p>';
+        return;
+      }
+      list.innerHTML = '<h3>Saved players</h3>' + players.map(p => `\n        <div class="player"><strong>${escapeHtml(p.name)}</strong> — <span class="muted">${escapeHtml(p.modeLabel)}</span> <div class="muted">${new Date(p.time).toLocaleString()}</div></div>`).join('\n');
+    }
 
-        // Create question objects with options and correct index
-        function buildQuestionObjects(seed, totalTarget = 300) {
-            const qs = [];
+    function escapeHtml(s){
+      return (s+'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    }
 
-            // convert seedQuestions into objects with options array and correct index
-            seed.forEach(s => {
-                const opts = s.options.map(o => String(o));
-                // ensure correctAnswer present; if not found, default to first
-                let correctIndex = opts.indexOf(String(s.correctAnswer));
-                if (correctIndex === -1) {
-                    // try fuzzy match (numbers)
-                    correctIndex = 0;
-                }
-                qs.push({ question: s.question, options: opts, correct: correctIndex });
-            });
+    document.getElementById('playBtn').addEventListener('click', ()=>{
+      const name = document.getElementById('playerName').value.trim();
+      const mode = document.getElementById('mode').value;
+      const modeLabel = mode === 'kids' ? 'Kids (easy)' : 'Boy (very hard)';
+      const msg = document.getElementById('message');
+      if(!name){
+        msg.textContent = 'Please enter a player name.';
+        return;
+      }
+      const players = loadPlayers();
+      players.push({name, mode, modeLabel, time: new Date().toISOString()});
+      savePlayers(players);
+      msg.textContent = `Saved player "${name}" (${modeLabel}).`;
+      document.getElementById('playerName').value = '';
+      renderPlayers();
+    });
 
-            // generate additional knowledge-style questions until reaching totalTarget
-            const countries = [
-                ["ভারত", "নয়াদিল্লি"], ["পাকিস্তান", "ইসলামাবাদ"], ["জাপান", "টোকিও"], ["চীন", "বেইজিং"],
-                ["যুক্তরাজ্য", "লন্ডন"], ["ফ্রান্স", "প্যারিস"], ["জার্মানি", "বার্লিন"], ["রাশিয়া", "মস্কো"],
-                ["কানাডা", "অটাওয়া"], ["অস্ট্রেলিয়া", "ক্যানবেরা"], ["মিসর", "কায়রো"], ["ইতালি", "রোম"],
-                ["স্পেন", "মাদ্রিদ"], ["থাইল্যান্ড", "ব্যাংকক"], ["দক্ষিণ কোরিয়া", "সিউল"]
-            ];
+    // Admin area
+    const adminToggle = document.getElementById('adminToggle');
+    const adminArea = document.getElementById('adminArea');
+    adminToggle.addEventListener('click', ()=>{
+      adminArea.style.display = adminArea.style.display === 'block' ? 'none' : 'block';
+    });
 
-            let idx = 0;
-            while (qs.length < totalTarget) {
-                const n = qs.length + 1;
+    document.getElementById('adminUnlock').addEventListener('click', ()=>{
+      const pw = document.getElementById('adminPassword').value;
+      const notice = document.getElementById('adminNotice');
+      if(pw === ADMIN_PASSWORD){
+        notice.textContent = 'Admin unlocked. You can clear players now.';
+        // show more admin info
+        const players = loadPlayers();
+        notice.innerHTML = `Admin unlocked. <strong>${players.length}</strong> player(s) stored.`;
+      }else{
+        notice.textContent = 'Wrong password.';
+      }
+      document.getElementById('adminPassword').value = '';
+    });
 
-                // pattern 1: simple arithmetic
-                if (qs.length % 5 === 0) {
-                    const a = Math.floor(Math.random() * 9) + 1;
-                    const b = Math.floor(Math.random() * 9) + 1;
-                    const correctAns = String(a + b);
-                    const options = shuffleArray([
-                        correctAns,
-                        String(a + b + (Math.random() > 0.5 ? 1 : 2)),
-                        String(Math.max(1, a + b - (Math.random() > 0.5 ? 1 : 2))),
-                        String(a * b)
-                    ]);
-                    const correctIndex = options.indexOf(correctAns);
-                    qs.push({ question: `${a} + ${b} = ?`, options, correct: correctIndex });
-                    continue;
-                }
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(!confirm('Clear all saved players? This cannot be undone.')) return;
+      localStorage.removeItem(storageKey);
+      renderPlayers();
+      document.getElementById('adminNotice').textContent = 'All players cleared.';
+    });
 
-                // pattern 2: capitals from countries list
-                if (qs.length % 5 === 1) {
-                    const c = countries[idx % countries.length];
-                    const country = c[0], capital = c[1];
-                    // create three wrong capitals
-                    let wrongs = shuffleArray(countries.map(x => x[1]).filter(x => x !== capital)).slice(0,3);
-                    let options = shuffleArray([capital, ...wrongs]);
-                    let correctIndex = options.indexOf(capital);
-                    qs.push({ question: `${country} দেশের রাজধানী কোথায়?`, options, correct: correctIndex });
-                    idx++;
-                    continue;
-                }
-
-                // pattern 3: general science facts
-                if (qs.length % 5 === 2) {
-                    const facts = [
-                        {q: "পানির সূত্র কি?", a: "H2O"}, {q: "প্রাণীদের জন্য অগ্ন্যুৎপাত কোন স্তর?", a: "ম্যাগমা (ভূগর্ভ)"}, 
-                        {q: "আলোকবর্ষ একক কোনটি মাপা হয়?", a: "দূরত্ব"}, {q: "অক্ষরগুলোর সংখ্যা বাংলা ব্যঞ্জনস্বর মোট কতটি?", a: "৩৩"},
-                        {q: "সূর্যকে কেন্দ্র করে কোন গ্রহ নেই?", a: "পৃথিবীর চারপাশে অনেক গ্রহ আছে"}
-                    ];
-                    const f = facts[Math.floor(Math.random() * facts.length)];
-                    // create dummy options
-                    let opts = [f.a, "NO", "হ্যাঁ", "অজানা"].slice(0,4);
-                    opts = shuffleArray(opts);
-                    let cidx = opts.indexOf(f.a);
-                    if (cidx === -1) cidx = 0;
-                    qs.push({ question: f.q, options: opts, correct: cidx });
-                    continue;
-                }
-
-                // pattern 4: days/months/counts
-                if (qs.length % 5 === 3) {
-                    const options = shuffleArray(["১২", "১০", "৬", "২৪"]);
-                    const question = "এক বছরে মোট কত মাস থাকে?";
-                    const correct = "১২";
-                    qs.push({ question, options, correct: options.indexOf(correct) });
-                    continue;
-                }
-
-                // pattern 5: Bengali literature / history
-                const historyQs = [
-                    {q: "বঙ্গবন্ধু শেখ মুজিবুর রহমানকে সাধারণত কী নামেই ডাকা হয়?", a: "বঙ্গবন্ধু"},
-                    {q: "২১ ফেব্রুয়ারি কোন বীরত্বপূর্ণ দিবস হিসেবে পালিত হয়?", a: "ভাষা দিবস"},
-                    {q: "কাজী নজরুল ইসলামের বিশেষ পরিচিতি কি?", a: "বিদ্রোহী কবি"},
-                    {q: "রবীন্দ্রনাথ ঠাকুর কোন ভাষায় পদ্য রচনায় বিখ্যাত?", a: "বাংলা"},
-                    {q: "বাংলাদেশ কী সালে জাতিসংঘের সদস্য হয়?", a: "১৯৭৪"}
-                ];
-                const h = historyQs[Math.floor(Math.random() * historyQs.length)];
-                let wrongs = ["ভুল উত্তর ১", "ভুল উত্তর ২", "অজানা"].slice(0,3);
-                let opts = shuffleArray([h.a, ...wrongs]);
-                qs.push({ question: h.q, options: opts, correct: opts.indexOf(h.a) });
-            }
-
-            // final shuffle of options in each question to avoid predictable index
-            qs.forEach(q => {
-                const correctOpt = q.options[q.correct];
-                q.options = shuffleArray([...q.options]);
-                q.correct = q.options.indexOf(correctOpt);
-            });
-
-            return qs;
-        }
-
-        const questions = buildQuestionObjects(seedQuestions, 300);
-
-        // Game state
-        let currentQuestion = 0;
-        let score = 0;
-        let answered = false;
-        let autoAdvanceTimeout = null;
-
-        function login() {
-            const password = document.getElementById("passwordInput").value;
-            const errorMessage = document.getElementById("errorMessage");
-
-            if (password === CORRECT_PASSWORD) {
-                errorMessage.textContent = "";
-                document.querySelector(".login-screen").classList.remove("active");
-                document.querySelector(".game-screen").classList.add("active");
-                startGame();
-            } else {
-                errorMessage.textContent = "❌ পাসওয়ার্ড ভুল! আবার চেষ্টা করুন।";
-            }
-        }
-
-        function startGame() {
-            currentQuestion = 0;
-            score = 0;
-            answered = false;
-            showQuestion();
-        }
-
-        function showQuestion() {
-            if (currentQuestion >= questions.length) {
-                showGameOver();
-                return;
-            }
-
-            clearTimeout(autoAdvanceTimeout);
-            const q = questions[currentQuestion];
-            const gameContent = document.getElementById("gameContent");
-
-            const percentage = Math.round((currentQuestion / questions.length) * 100);
-            let html = `
-                <div class="meta">
-                    <div class="level">লেভেল: ${currentQuestion + 1} / ${questions.length}</div>
-                    <div class="score">স্কোর: ${score}</div>
-                </div>
-                <div class="progress-bar" aria-hidden="true"><div class="progress" style="width:${percentage}%"></div></div>
-                <div class="question-container">
-                    <div class="question">${q.question}</div>
-                    <div class="options">
-            `;
-
-            q.options.forEach((option, idx) => {
-                html += `<div class="option" onclick="selectAnswer(${idx})" id="opt-${idx}">${option}</div>`;
-            });
-
-            html += `
-                    </div>
-                    <div class="hint">টিপ: সঠিক হলে সাউন্ড শুনতে পাবেন, ভুল হলে ভিন্ন সাউন্ড।</div>
-                </div>
-                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                    <button class="next-btn" onclick="nextQuestion()" id="nextBtn" style="display:none;">পরবর্তী →</button>
-                    <button onclick="giveHint()" style="padding:10px 14px;">হিন্ট চাই</button>
-                </div>
-            `;
-
-            gameContent.innerHTML = html;
-        }
-
-        function selectAnswer(selectedIndex) {
-            if (answered) return;
-            answered = true;
-
-            const q = questions[currentQuestion];
-            const optionsEls = Array.from(document.querySelectorAll(".option"));
-            const correctIndex = q.correct;
-            const selectedEl = document.getElementById(`opt-${selectedIndex}`);
-
-            // mark selected
-            selectedEl.classList.add("selected");
-
-            // show correct/incorrect visually
-            if (selectedIndex === correctIndex) {
-                selectedEl.classList.remove("selected");
-                selectedEl.classList.add("correct");
-                score++;
-                playCorrectSound();
-            } else {
-                selectedEl.classList.remove("selected");
-                selectedEl.classList.add("incorrect");
-                // highlight correct
-                const correctEl = document.getElementById(`opt-${correctIndex}`);
-                if (correctEl) correctEl.classList.add("correct");
-                playIncorrectSound();
-            }
-
-            // show next button
-            const nextBtn = document.getElementById("nextBtn");
-            if (nextBtn) nextBtn.style.display = "inline-block";
-
-            // auto advance after short delay so kids can hear sound
-            autoAdvanceTimeout = setTimeout(() => {
-                nextQuestion();
-            }, 1300);
-        }
-
-        function nextQuestion() {
-            clearTimeout(autoAdvanceTimeout);
-            currentQuestion++;
-            answered = false;
-            showQuestion();
-        }
-
-        function giveHint() {
-            if (answered) return;
-            const q = questions[currentQuestion];
-            // very simple hint: eliminate one wrong option if possible
-            const wrongIndexes = q.options.map((o,i)=>i).filter(i=>i!==q.correct);
-            if (wrongIndexes.length > 0) {
-                const removeIndex = wrongIndexes[Math.floor(Math.random()*wrongIndexes.length)];
-                const el = document.getElementById(`opt-${removeIndex}`);
-                if (el) {
-                    el.style.visibility = "hidden";
-                    el.style.pointerEvents = "none";
-                    // show small hint text
-                    const hintDiv = document.createElement("div");
-                    hintDiv.style.marginTop = "8px";
-                    hintDiv.style.color = "#555";
-                    hintDiv.textContent = "হিন্ট: কিছু অপশন অদৃশ্য করা হয়েছে।";
-                    const container = document.querySelector(".question-container");
-                    if (container) container.appendChild(hintDiv);
-                }
-            }
-        }
-
-        function showGameOver() {
-            const gameContent = document.getElementById("gameContent");
-            const percentage = Math.round((score / questions.length) * 100);
-
-            let message = "দুর্দান্ত! 🌟";
-            if (percentage < 50) message = "আরও চেষ্টা করুন! 💪";
-            else if (percentage < 80) message = "ভালো করেছো! 👍";
-
-            gameContent.innerHTML = `
-                <div class="game-over">
-                    <h1>গেম শেষ!</h1>
-                    <p style="font-size:1.1em; color:#666; margin:10px 0;">${message}</p>
-                    <div class="final-score">${score} / ${questions.length}</div>
-                    <p style="color:#666; font-size:1.05em;">সঠিক উত্তর: ${percentage}%</p>
-                    <div style="margin-top:12px;">
-                        <button class="restart-btn" onclick="restartGame()">আবার খেলুন 🎮</button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function restartGame() {
-            document.querySelector(".login-screen").classList.add("active");
-            document.querySelector(".game-screen").classList.remove("active");
-            document.getElementById("passwordInput").value = "";
-            document.getElementById("errorMessage").textContent = "";
-            // reset audio context if needed
-            try { audioCtx.close(); } catch (e) {}
-        }
-
-        // Ensure audio context is resumed on user gesture (some browsers require it)
-        document.addEventListener('click', function resumeAudio() {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            document.removeEventListener('click', resumeAudio);
-        });
-
-    </script>
+    // Initial render
+    renderPlayers();
+  </script>
 </body>
 </html>
